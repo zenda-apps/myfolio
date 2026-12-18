@@ -1,0 +1,523 @@
+/* =====================================================================
+   MyFolio - estilos.css
+   Colores, tamaños y forma de cada cosa. Los colores principales están
+   en las "variables" de abajo: si cambiás uno, cambia en toda la app.
+   ===================================================================== */
+
+:root {
+  --negro: #0A0E17;      /* fondo */
+  --marino: #111C33;     /* tarjetas y filas */
+  --marino-2: #1A2847;   /* campos y botones secundarios */
+  --borde: #26375E;
+  --blanco: #FFFFFF;
+  --gris: #93A1BD;       /* textos secundarios */
+  --rojo: #F87171;
+  --verde: #34D399;
+  --amarillo: #FBBF24;
+  --acento: #3B82F6;     /* color principal (se cambia en Ajustes) */
+  --texto-acento: #FFFFFF;
+  --radio: 14px;         /* bordes redondeados (0 = rectos) */
+  --radio-chico: 9px;
+  --radio-panel: 18px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  background: var(--negro);
+  color: var(--blanco);
+  font-family: "Segoe UI", Roboto, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button, input { font-family: inherit; }
+
+.oculto { display: none !important; }
+
+/* ---------- Contenedor principal ---------- */
+#app {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px 16px 96px;    /* abajo deja lugar para el botón flotante */
+}
+
+@media (min-width: 700px) {
+  #app { padding: 24px 32px 40px; }
+}
+
+/* ---------- Textos ---------- */
+.chico { color: var(--gris); font-size: 13px; }
+.titulo-seccion { font-size: 18px; font-weight: 700; margin: 22px 0 10px; }
+
+.saludo { display: flex; align-items: center; gap: 8px; }
+.engranaje {
+  margin-left: auto;
+  background: var(--marino-2);
+  border: 1px solid var(--borde);
+  color: var(--gris);
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  font-size: 19px;
+  cursor: pointer;
+}
+.saludo .marca { font-weight: 700; font-size: 17px; }
+.saludo .hola { color: var(--gris); font-size: 15px; }
+
+/* ---------- Encabezado: Podés gastar + resumen ---------- */
+.cabecera {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+@media (min-width: 700px) {
+  .cabecera { flex-direction: row; justify-content: space-between; align-items: flex-start; }
+}
+
+.podes .fila { display: flex; align-items: center; gap: 6px; }
+.podes .numero { font-size: 38px; font-weight: 800; margin: 2px 0 8px; letter-spacing: -0.5px; }
+.podes .numero.negativo { color: var(--rojo); }
+
+/* Mini pestañas de cuentas (se desplazan de costado si hay muchas) */
+.chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  border: none;
+  background: var(--marino-2);
+  color: var(--gris);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 7px 12px;
+  border-radius: var(--radio-chico);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.resumen { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (min-width: 700px) { .resumen { width: 400px; } }
+
+.caja {
+  background: var(--marino);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 10px 14px;
+}
+.caja .valor { font-size: 18px; font-weight: 700; margin-top: 2px; }
+.caja .nota { color: var(--gris); font-size: 12px; margin-top: 2px; }
+
+/* Circulito "?" */
+.ayuda {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  border: 1px solid var(--borde);
+  background: var(--marino-2);
+  color: var(--gris);
+  font-size: 12px; font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+/* ---------- Cuentas ---------- */
+.cuentas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.tarjeta {
+  background: var(--marino);
+  border: 1px solid var(--borde);
+  border-top: 5px solid var(--color, var(--acento));
+  border-radius: var(--radio);
+  padding: 10px 12px 12px;
+  cursor: pointer;
+  text-align: left;
+  color: var(--blanco);
+  font: inherit;
+}
+.tarjeta .nombre { color: var(--color); font-weight: 700; font-size: 14px; }
+.tarjeta .saldo { font-size: 20px; font-weight: 700; margin-top: 6px; }
+.tarjeta .saldo.negativo { color: var(--rojo); }
+
+.agregar {
+  background: var(--negro);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  color: var(--acento);
+  font-weight: 700;
+  font-size: 15px;
+  padding: 14px;
+  cursor: pointer;
+  min-height: 64px;
+  width: 100%;
+}
+
+/* ---------- Pestañas ---------- */
+.pestanas {
+  display: flex;
+  gap: 4px;
+  margin-top: 22px;
+  border-bottom: 1px solid var(--borde);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.pestanas::-webkit-scrollbar { display: none; }
+.pestana {
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  color: var(--gris);
+  font-size: 15px;
+  font-weight: 700;
+  padding: 10px 10px 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.pestana.activa { color: var(--blanco); border-bottom-color: var(--acento); }
+
+/* En el celular: las tres pestañas del mismo ancho, y "Compras" sin "planificadas" */
+@media (max-width: 520px) {
+  .pestana { flex: 1; font-size: 14px; padding: 10px 4px 8px; }
+  .solo-pc { display: none; }
+}
+
+.contenido { padding-top: 14px; }
+
+/* ---------- Filas (pagos, compras, gastos) ---------- */
+.fila-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--marino);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 10px 14px;
+  margin-bottom: 8px;
+  cursor: pointer;
+}
+.fila-item .medio { flex: 1; min-width: 0; }
+.fila-item .nombre { font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fila-item .detalle { font-size: 12px; color: var(--gris); margin-top: 2px; }
+.fila-item .monto { font-weight: 700; font-size: 16px; white-space: nowrap; }
+
+/* Etiqueta de color (prioridad, categoría) */
+.pastilla {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--negro);
+  padding: 4px 8px;
+  border-radius: var(--radio-chico);
+  white-space: nowrap;
+}
+
+/* ---------- Botones ---------- */
+.boton {
+  border: none;
+  background: var(--acento);
+  color: var(--texto-acento);
+  font-size: 15px;
+  font-weight: 700;
+  padding: 11px 18px;
+  border-radius: var(--radio-chico);
+  cursor: pointer;
+}
+.boton.secundario { background: var(--marino-2); color: var(--blanco); }
+.boton.peligro { background: var(--marino-2); color: var(--rojo); }
+.boton.peligro.confirmar { background: var(--rojo); color: var(--negro); }
+.boton.chico { font-size: 13px; padding: 7px 12px; }
+
+/* Botón flotante "+ Gasto" (en el celular, abajo a la derecha) */
+.flotante {
+  position: fixed;
+  right: 18px;
+  bottom: 22px;
+  z-index: 20;
+  font-size: 16px;
+  padding: 15px 22px;
+  border-radius: 999px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+}
+
+/* ---------- Paneles: suben desde abajo en el celular, al medio en la PC ---------- */
+.panel-fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+/* El fondo oscuro es una capa aparte que solo cambia de transparencia:
+   eso es muy liviano para la placa de video (no redibuja toda la pantalla). */
+.panel-fondo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(3, 6, 12, 0.6);
+  opacity: 0;
+  transition: opacity 0.2s;
+  will-change: opacity;
+}
+.panel-fondo.abierto::before { opacity: 1; }
+
+.panel {
+  position: relative;   /* queda por encima del fondo oscuro */
+  width: 100%;
+  max-height: 92vh;
+  overflow-y: auto;
+  background: var(--negro);
+  border: 1px solid var(--borde);
+  border-bottom: none;
+  border-radius: var(--radio-panel) var(--radio-panel) 0 0;
+  padding: 10px 20px 24px;
+  transform: translateY(100%);
+  transition: transform 0.22s ease-out;
+  will-change: transform;
+}
+.panel-fondo.abierto .panel { transform: translateY(0); }
+
+.panel .manija { width: 42px; height: 5px; border-radius: 3px; background: var(--borde); margin: 0 auto 12px; }
+.panel h2 { font-size: 21px; margin: 4px 0 16px; }
+
+@media (min-width: 700px) {
+  .panel-fondo { align-items: center; }
+  .panel {
+    width: 460px;
+    border-bottom: 1px solid var(--borde);
+    border-radius: var(--radio);
+    transform: scale(0.97);
+    opacity: 0;
+    transition: transform 0.15s ease-out, opacity 0.15s ease-out;
+  }
+  .panel-fondo.abierto .panel { transform: scale(1); opacity: 1; }
+  .panel .manija { display: none; }
+}
+
+/* Campos de los formularios */
+.etiqueta { display: flex; align-items: center; gap: 6px; color: var(--gris); font-size: 13px; margin-bottom: 5px; }
+.campo {
+  width: 100%;
+  background: var(--marino-2);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-chico);
+  color: var(--blanco);
+  font-size: 17px;
+  padding: 11px 12px;
+  margin-bottom: 14px;
+  outline: none;
+}
+.campo:focus { border-color: var(--acento); }
+
+.explicacion {
+  background: var(--marino);
+  border-radius: var(--radio-chico);
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.4;
+  margin-bottom: 10px;
+}
+
+/* Selector de opciones (cuentas, prioridad, categoría) */
+.selector { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.opcion {
+  border: none;
+  background: var(--marino-2);
+  color: var(--gris);
+  font-size: 14px;
+  font-weight: 700;
+  padding: 8px 12px;
+  border-radius: var(--radio-chico);
+  cursor: pointer;
+}
+.opcion.extra { background: none; color: var(--acento); }
+
+/* Círculos de color */
+.colores { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 14px; }
+.color {
+  width: 29px; height: 29px;
+  border-radius: 50%;
+  border: 3px solid var(--negro);
+  outline: 2px solid transparent;
+  cursor: pointer;
+  padding: 0;
+}
+.color.elegido { outline-color: var(--blanco); }
+
+.error { color: var(--rojo); font-size: 13px; min-height: 18px; margin-bottom: 6px; }
+
+.acciones { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+.acciones .espacio { flex: 1; }
+
+/* Texto de "próximamente" (se va en la parte 1b) */
+.aviso { color: var(--gris); font-size: 14px; padding: 18px 0; }
+
+/* Si la compu o el celular piden "menos animaciones", se sacan */
+@media (prefers-reduced-motion: reduce) {
+  .panel, .panel-fondo::before { transition: none !important; }
+}
+
+/* =====================================================================
+   Parte 1b: pestañas
+   ===================================================================== */
+
+/* Lado derecho de una fila: monto arriba y botón abajo */
+.fila-item .derecha { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.fila-item .estado { font-weight: 700; }
+
+/* Ya comprado: gris y tachado */
+.fila-item.hecha { background: var(--negro); cursor: default; }
+.fila-item.hecha .nombre, .fila-item.hecha .monto { color: var(--gris); text-decoration: line-through; }
+.tacho { background: none; border: none; padding: 4px; cursor: pointer; display: flex; }
+
+.subtitulo { color: var(--gris); font-size: 13px; margin: 16px 0 8px; }
+.subtitulo.fuerte { color: var(--blanco); font-size: 16px; font-weight: 700; }
+
+/* Gastos hormiga: mes y total */
+.mes { display: flex; align-items: center; gap: 4px; margin-bottom: 8px; }
+.mes button { background: none; border: none; color: var(--blanco); font-size: 26px; font-weight: 700; padding: 0 10px; cursor: pointer; line-height: 1; }
+.mes button:disabled { visibility: hidden; }
+.mes .nombre-mes { font-size: 17px; font-weight: 700; min-width: 150px; text-align: center; }
+.total-mes { font-size: 30px; font-weight: 800; margin: 2px 0 6px; }
+
+/* Fila de categoría con barrita de porcentaje */
+.categoria .barra { height: 4px; background: var(--marino-2); border-radius: 2px; margin-top: 6px; overflow: hidden; }
+.categoria .barra div { height: 100%; border-radius: 2px; }
+.categoria .porcentaje { color: var(--gris); font-size: 13px; width: 38px; text-align: right; }
+.punto { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+
+/* Gráficos */
+.graficos { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 8px; }
+@media (min-width: 700px) { .graficos { grid-template-columns: 3fr 2fr; } }
+.grafico svg { width: 100%; height: auto; display: block; }
+.torta { display: flex; align-items: center; gap: 14px; }
+.torta svg { width: 150px; flex: none; }
+.leyenda { font-size: 13px; display: grid; gap: 6px; }
+.leyenda div { display: flex; align-items: center; gap: 6px; }
+
+/* Fila para crear una categoría nueva dentro del panel de gasto */
+.nueva-categoria { display: flex; gap: 8px; margin: -6px 0 14px; }
+.nueva-categoria .campo { margin: 0; }
+
+
+/* =====================================================================
+   Parte 1c: animación de entrada, perfil, PIN y ajustes
+   ===================================================================== */
+
+.animacion {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--negro);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.7s cubic-bezier(0.65, 0, 0.35, 1);
+  will-change: transform;
+}
+.animacion.subir { transform: translateY(-100%); }
+
+.sobres { position: relative; width: 190px; height: 130px; margin-bottom: 26px; }
+.sobre {
+  position: absolute;
+  width: 120px; height: 76px;
+  border-radius: 14px;
+  left: calc(35px + (var(--i) - 1) * 26px);
+  top: calc(40px - var(--i) * 14px);
+  opacity: 0;
+  animation: subir-sobre 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  animation-delay: calc(var(--i) * 0.25s);
+}
+@keyframes subir-sobre {
+  from { opacity: 0; transform: translateY(120px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.anim-titulo, .anim-frase { opacity: 0; animation: aparecer 0.9s ease forwards; }
+.anim-titulo { font-size: 44px; font-weight: 800; animation-delay: 1.1s; }
+.anim-frase { color: var(--gris); font-size: 16px; margin-top: 6px; animation-delay: 1.4s; }
+@keyframes aparecer { to { opacity: 1; } }
+
+.anim-linea {
+  width: 220px; height: 3px;
+  background: var(--marino-2);
+  margin-top: 26px;
+  opacity: 0;
+  animation: aparecer 0.6s ease 1.6s forwards;
+}
+.anim-linea div {
+  height: 100%;
+  width: 0;
+  background: var(--acento);
+  animation: completar 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) 1.7s forwards;
+}
+@keyframes completar { to { width: 100%; } }
+
+/* Pantallas de entrada (crear perfil y PIN): ocupan todo */
+.entrada { min-height: calc(100vh - 32px); display: flex; flex-direction: column; }
+.bienvenida {
+  background: var(--marino);
+  border-radius: 22px;           /* siempre redondeado, como pediste */
+  padding: 26px 26px 22px;
+}
+.bienvenida h1 { margin: 0 0 6px; font-size: 26px; line-height: 1.2; }
+@media (min-width: 700px) { .bienvenida h1 { font-size: 32px; } }
+
+.formulario { width: 100%; max-width: 380px; margin: 28px auto 0; }
+.formulario.centrado { text-align: center; }
+.boton.ancho { width: 100%; padding: 14px; font-size: 16px; }
+.enlace {
+  background: none; border: none;
+  color: var(--acento);
+  font-size: 14px;
+  margin-top: 18px;
+  cursor: pointer;
+  width: 100%;
+}
+
+.perfil {
+  background: var(--marino);
+  border: 2px solid var(--borde);
+  border-radius: 22px;
+  color: var(--blanco);
+  padding: 26px 46px 20px;
+  cursor: pointer;
+  font: inherit;
+}
+.perfil.elegido { border-color: var(--acento); }
+.perfil.elegido #perfil-aviso { color: var(--acento); }
+.avatar {
+  width: 112px; height: 112px;
+  border-radius: 50%;
+  background: var(--acento);
+  color: var(--texto-acento);
+  font-size: 50px;
+  font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 12px;
+}
+.perfil-nombre { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+.campo.pin { text-align: center; font-size: 26px; letter-spacing: 6px; max-width: 220px; }
+
+.separador { height: 1px; background: var(--borde); margin: 22px 0 16px; }
+
+
+/* =====================================================================
+   Parte 1d: aviso "Instalá MyFolio"
+   ===================================================================== */
+.instalar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--marino);
+  border: 1px solid var(--acento);
+  border-radius: var(--radio);
+  padding: 12px 14px;
+  margin-top: 14px;
+}
+.instalar > div { flex: 1; }
+.cerrar-aviso { background: none; border: none; color: var(--gris); font-size: 16px; cursor: pointer; padding: 4px; }
