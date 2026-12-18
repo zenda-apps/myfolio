@@ -5,7 +5,7 @@
 // para que los celulares bajen la versión nueva.
 // =====================================================================
 
-const VERSION = "myfolio-v1";
+const VERSION = "myfolio-v2";
 const ARCHIVOS = [
   "./",
   "index.html",

@@ -123,7 +123,7 @@ const Datos = (() => {
       fijos: [],          // { id, nombre, monto, dia, cuentaId, ultimoPago }
       compras: [],        // { id, nombre, precio, prioridad, cuentaId, compradoEn, compradoCuenta }
       categorias: [],     // { id, nombre }
-      gastos: [],         // { id, monto, cuentaId, descripcion, categoriaId, fecha }
+      gastos: [],         // { id, monto, cuentaId, descripcion, categoriaId, fecha, tipo: "comun" | "hormiga" }
     };
   }
 
@@ -322,7 +322,9 @@ const Datos = (() => {
     return id == null ? GRIS : COLORES_CUENTA[(id - 1) % COLORES_CUENTA.length];
   }
 
-  // ---------- Gastos hormiga ----------
+  // ---------- Gastos (comunes y hormiga) ----------
+  /** Los gastos viejos no tenían tipo: eran todos hormiga. */
+  const tipoDe = g => g.tipo || "hormiga";
   function crearGasto(datos) {
     d.gastos.push({ id: nuevoId(), fecha: fechaYHora(), ...datos });
     moverPlata(datos.cuentaId, -datos.monto);
@@ -346,13 +348,14 @@ const Datos = (() => {
     guardar();
   }
 
-  /** mes = "2026-12". Devuelve los gastos de ese mes, del más nuevo al más viejo. */
-  function gastosDelMes(mes) {
-    return d.gastos.filter(g => g.fecha.startsWith(mes))
+  /** mes = "2026-12". Devuelve los gastos de ese mes, del más nuevo al más viejo.
+      tipo = "comun" o "hormiga" (sin tipo: todos). */
+  function gastosDelMes(mes, tipo) {
+    return d.gastos.filter(g => g.fecha.startsWith(mes) && (!tipo || tipoDe(g) === tipo))
       .sort((a, b) => b.fecha.localeCompare(a.fecha) || b.id - a.id)
       .map(g => {
         const cat = d.categorias.find(c => c.id === g.categoriaId);
-        return { ...g, nombreCategoria: cat ? cat.nombre : null, nombreCuenta: nombreCuenta(g.cuentaId) };
+        return { ...g, tipo: tipoDe(g), nombreCategoria: cat ? cat.nombre : null, nombreCuenta: nombreCuenta(g.cuentaId) };
       });
   }
 

@@ -17,6 +17,24 @@ const estado = {
   verGraficos: false,
 };
 
+// ---------- Versión y novedades ----------
+// Cada vez que se publica una actualización: subir VERSION_APP y escribir sus novedades.
+// El recuadro "Actualización nueva" aparece una sola vez, después de entrar con el perfil.
+const VERSION_APP = "2.0";
+const NOVEDADES = [
+  "Gastos comunes: una pestaña nueva para lo del día a día, como el súper o la SUBE.",
+  "Botón \"Anotar un gasto\" para cargar un gasto en segundos.",
+  "Al cargar un gasto elegís si es común u hormiga.",
+];
+
+const TEXTO_AYUDA_TIPO =
+  "Gasto común: lo que pagás en el día a día y querés tener anotado, como el supermercado, " +
+  "una carga de la SUBE o una salida.\n\n" +
+  "Gasto hormiga: esos gastos chiquitos que se repiten y casi no notás, como un café o un alfajor. " +
+  "Separarlos te ayuda a ver cuánto suman al mes.";
+
+const NOMBRE_TIPO = { comun: "gasto común", hormiga: "gasto hormiga" };
+
 const TEXTO_AYUDA_CATEGORIA =
   "Categorizar tus gastos te ayuda a ver en qué se te va la plata sin darte cuenta. " +
   "Con esto se arman los gráficos de barras y de torta. " +
@@ -274,16 +292,24 @@ function dibujar() {
     <div class="titulo-seccion">Dónde está tu plata</div>
     <div class="cuentas" id="cuentas"></div>
 
+    <button type="button" class="anotar-gasto" id="anotar-gasto">
+      <span class="anotar-mas">+</span>
+      <span class="anotar-texto"><b>Anotar un gasto</b><span>El súper, la SUBE, una salida… en segundos</span></span>
+    </button>
+
     <div class="pestanas" id="pestanas">
       <button type="button" class="pestana" data-pestana="fijos">Pagos fijos</button>
       <button type="button" class="pestana" data-pestana="compras">Compras<span class="solo-pc"> planificadas</span></button>
-      <button type="button" class="pestana" data-pestana="hormiga">Gastos hormiga</button>
+      <button type="button" class="pestana" data-pestana="comun">Gastos<span class="solo-pc"> comunes</span></button>
+      <button type="button" class="pestana" data-pestana="hormiga"><span class="solo-pc">Gastos </span>Hormiga</button>
     </div>
     <div class="contenido" id="contenido"></div>
 
     <button type="button" class="boton flotante" id="nuevo-gasto">+ Gasto</button>
   `;
-  document.getElementById("nuevo-gasto").onclick = () => panelGasto(null);
+  // El botón flotante carga el tipo de la pestaña abierta; "Anotar un gasto" siempre arranca en común
+  document.getElementById("nuevo-gasto").onclick = () => panelGasto(null, estado.pestana === "hormiga" ? "hormiga" : "comun");
+  document.getElementById("anotar-gasto").onclick = () => panelGasto(null, "comun");
   document.getElementById("abrir-ajustes").onclick = panelAjustes;
   mostrarAvisoInstalar();
 
@@ -308,7 +334,7 @@ function refrescar() {
   document.getElementById("pendiente").style.color = pendiente ? "" : "var(--verde)";
   document.getElementById("pendiente-nota").textContent = pendiente ? "este mes" : "¡todo pagado!";
 
-  const gastado = Datos.gastosDelMes(mesActual()).reduce((s, g) => s + g.monto, 0);
+  const gastado = Datos.gastosDelMes(mesActual(), "hormiga").reduce((s, g) => s + g.monto, 0);
   document.getElementById("hormiga").textContent = mostrarMonto(gastado);
   document.getElementById("hormiga-nota").textContent = "en " + MESES[new Date().getMonth()];
 
@@ -363,7 +389,8 @@ function dibujarPestana() {
     b.classList.toggle("activa", b.dataset.pestana === estado.pestana));
   const contenido = document.getElementById("contenido");
   contenido.innerHTML = "";
-  ({ fijos: dibujarFijos, compras: dibujarCompras, hormiga: dibujarHormiga })[estado.pestana](contenido);
+  ({ fijos: dibujarFijos, compras: dibujarCompras,
+     comun: c => dibujarGastos(c, "comun"), hormiga: c => dibujarGastos(c, "hormiga") })[estado.pestana](contenido);
 }
 
 /** Texto gris chiquito arriba de una lista. */
@@ -507,7 +534,7 @@ function dibujarCompras(caja) {
 
 
 // =====================================================================
-// Pestaña: Gastos hormiga
+// Pestañas: Gastos comunes y Gastos hormiga (funcionan igual)
 // =====================================================================
 
 function cambiarMes(paso) {
@@ -519,11 +546,11 @@ function cambiarMes(paso) {
   dibujarPestana();
 }
 
-function dibujarHormiga(caja) {
+function dibujarGastos(caja, tipo) {
   const [a, m] = estado.mesVisto;
   const h = new Date();
   const esEsteMes = a === h.getFullYear() && m === h.getMonth() + 1;
-  const gastos = Datos.gastosDelMes(`${a}-${dosCifras(m)}`);
+  const gastos = Datos.gastosDelMes(`${a}-${dosCifras(m)}`, tipo);
 
   // Flechitas para cambiar de mes
   const nav = crear(`
@@ -542,7 +569,8 @@ function dibujarHormiga(caja) {
   caja.appendChild(crear(`<div class="total-mes">${mostrarMonto(total)}</div>`));
 
   if (!gastos.length) {
-    aviso(caja, "No hay gastos hormiga en este mes." + (esEsteMes ? " Tocá \"+ Gasto\" para cargar uno." : ""));
+    aviso(caja, (tipo === "hormiga" ? "No hay gastos hormiga en este mes." : "No hay gastos comunes en este mes.") +
+      (esEsteMes ? (tipo === "hormiga" ? " Tocá \"+ Gasto\" para cargar uno." : " Tocá \"Anotar un gasto\" para cargar uno.") : ""));
     return;
   }
 
@@ -731,9 +759,13 @@ function panelComprar(compra) {
   });
 }
 
-function panelGasto(gasto) {
-  abrirPanel(gasto ? "Editar gasto" : "Nuevo gasto hormiga", p => {
+function panelGasto(gasto, tipoInicial = "comun") {
+  abrirPanel(gasto ? "Editar gasto" : "Nuevo gasto", p => {
     const monto = p.campo("Monto", gasto ? montoParaEditar(gasto.monto) : "", { tipo: "monto" });
+    const tipo = p.selector("Tipo de gasto", [
+      { valor: "comun", texto: "Común", color: null },
+      { valor: "hormiga", texto: "Hormiga", color: null },
+    ], gasto ? gasto.tipo : tipoInicial, { ayuda: TEXTO_AYUDA_TIPO });
     const cuenta = p.selector("¿Con qué pagaste?", opcionesCuentas(),
       gasto ? gasto.cuentaId : Datos.ajuste("ultimaCuentaGasto", null));
     const descripcion = p.campo("Descripción (opcional)", gasto ? gasto.descripcion : "");
@@ -768,7 +800,8 @@ function panelGasto(gasto) {
         const m = p.leerPlata(monto);
         if (m === null) return;
         if (!cuenta) return p.error("Primero creá una cuenta.");
-        const datos = { monto: m, cuentaId: cuenta.valor, descripcion: descripcion.value.trim(), categoriaId: categoria.valor };
+        const datos = { monto: m, cuentaId: cuenta.valor, descripcion: descripcion.value.trim(),
+                        categoriaId: categoria.valor, tipo: tipo.valor };
         if (gasto) Datos.actualizarGasto(gasto.id, datos); else Datos.crearGasto(datos);
         p.cerrar();
         refrescar();
@@ -1030,6 +1063,7 @@ function pantallaCrearPerfil() {
     if (pin !== pin2.value.trim()) { pin2.value = ""; return error("Los dos PIN no coinciden."); }
     const sal = aHex(crypto.getRandomValues(new Uint8Array(16)));
     Datos.guardarPerfil({ nombre, sal, pinHash: await cifrarPin(pin, sal) });
+    Datos.guardarAjuste("versionVista", VERSION_APP);   // alguien nuevo no necesita ver novedades
     dibujar();
   }
   document.getElementById("perfil-crear").onclick = crearPerfil;
@@ -1072,6 +1106,7 @@ function pantallaPin(perfil) {
   async function entrar() {
     if (await cifrarPin(input.value.trim(), perfil.sal) === perfil.pinHash) {
       dibujar();
+      setTimeout(mostrarNovedades, 450);
     } else {
       document.getElementById("pin-error").textContent = "PIN incorrecto. Probá de nuevo.";
       input.value = "";
@@ -1080,6 +1115,26 @@ function pantallaPin(perfil) {
   }
   document.getElementById("entrar").onclick = entrar;
   input.onkeydown = e => { if (e.key === "Enter") entrar(); };
+}
+
+
+// =====================================================================
+// Recuadro "Actualización nueva"
+// =====================================================================
+
+function mostrarNovedades() {
+  if (Datos.ajuste("versionVista", null) === VERSION_APP) return;
+  abrirPanel("Actualización nueva · versión " + VERSION_APP, p => {
+    p.cuerpo.appendChild(crear(`<ul class="novedades">${NOVEDADES.map(n => `<li>${esc(n)}</li>`).join("")}</ul>`));
+    p.cuerpo.appendChild(crear(`<div class="aviso-actualizacion">
+      <b>Se actualizó sola</b>
+      <span>MyFolio se actualiza automáticamente y casi no ocupa espacio en tu teléfono. Tus datos siguen igual.</span>
+    </div>`));
+    const listo = crear(`<button type="button" class="boton ancho">¡Entendido!</button>`);
+    listo.onclick = () => p.cerrar();
+    p.cuerpo.appendChild(listo);
+  });
+  Datos.guardarAjuste("versionVista", VERSION_APP);
 }
 
 

@@ -521,3 +521,40 @@ button, input { font-family: inherit; }
 }
 .instalar > div { flex: 1; }
 .cerrar-aviso { background: none; border: none; color: var(--gris); font-size: 16px; cursor: pointer; padding: 4px; }
+
+/* ---------- Botón "Anotar un gasto" (entre las cuentas y las pestañas) ---------- */
+.anotar-gasto {
+  width: 100%;
+  margin: 14px 0 4px;
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 16px;
+  background: var(--marino);
+  border: 1px dashed var(--acento);
+  border-radius: var(--radio);
+  color: var(--blanco);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.15s;
+}
+.anotar-gasto:hover { background: var(--marino-2); }
+.anotar-gasto:active { transform: scale(0.99); }
+.anotar-mas {
+  width: 38px; height: 38px; flex-shrink: 0;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: var(--acento); color: var(--texto-acento);
+  font-size: 24px; font-weight: 600; line-height: 1;
+}
+.anotar-texto { display: flex; flex-direction: column; gap: 2px; }
+.anotar-texto b { font-size: 16px; }
+.anotar-texto span { font-size: 13px; color: var(--gris); }
+
+/* ---------- Recuadro "Actualización nueva" ---------- */
+.novedades { margin: 0 0 16px; padding-left: 20px; line-height: 1.55; }
+.novedades li { margin-bottom: 6px; }
+.aviso-actualizacion {
+  display: flex; flex-direction: column; gap: 4px;
+  background: var(--marino-2); border: 1px solid var(--borde);
+  border-radius: var(--radio); padding: 12px 14px; margin-bottom: 16px;
+}
+.aviso-actualizacion span { font-size: 13px; color: var(--gris); }
