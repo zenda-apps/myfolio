@@ -5,12 +5,13 @@
 // para que los celulares bajen la versión nueva.
 // =====================================================================
 
-const VERSION = "myfolio-v2";
+const VERSION = "myfolio-v3";
 const ARCHIVOS = [
   "./",
   "index.html",
   "estilos.css",
   "datos.js",
+  "sync.js",
   "app.js",
   "manifest.json",
   "iconos/icono-192.png",

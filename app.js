@@ -20,11 +20,10 @@ const estado = {
 // ---------- Versión y novedades ----------
 // Cada vez que se publica una actualización: subir VERSION_APP y escribir sus novedades.
 // El recuadro "Actualización nueva" aparece una sola vez, después de entrar con el perfil.
-const VERSION_APP = "2.0";
+const VERSION_APP = "2.1";
 const NOVEDADES = [
-  "Gastos comunes: una pestaña nueva para lo del día a día, como el súper o la SUBE.",
-  "Botón \"Anotar un gasto\" para cargar un gasto en segundos.",
-  "Al cargar un gasto elegís si es común u hormiga.",
+  "Sincronización con Google: tus datos iguales en el celular y en la PC.",
+  "Se activa desde ⚙ Ajustes y es opcional: sin cuenta, MyFolio sigue igual que siempre.",
 ];
 
 const TEXTO_AYUDA_TIPO =
@@ -32,6 +31,15 @@ const TEXTO_AYUDA_TIPO =
   "una carga de la SUBE o una salida.\n\n" +
   "Gasto hormiga: esos gastos chiquitos que se repiten y casi no notás, como un café o un alfajor. " +
   "Separarlos te ayuda a ver cuánto suman al mes.";
+
+const TEXTO_AYUDA_SYNC =
+  "La sincronización es opcional. No es necesario conectar tu cuenta de Google para usar MyFolio: " +
+  "sin ella, la aplicación funciona de forma completa y tus datos se guardan únicamente en este dispositivo.\n\n" +
+  "Esta opción sirve para mantener la misma información en varios dispositivos, por ejemplo en tu computadora y en tu celular. " +
+  "Al activarla, se guarda una copia de tus datos en el servidor de Zenda y cada cambio se actualiza automáticamente " +
+  "en los demás dispositivos donde hayas iniciado sesión.\n\n" +
+  "De tu cuenta de Google solo se usan tu nombre y tu correo electrónico, para identificarte. Nadie más puede ver tus datos. " +
+  "Podés dejar de sincronizar o borrar la copia guardada en cualquier momento desde esta misma sección.";
 
 const NOMBRE_TIPO = { comun: "gasto común", hormiga: "gasto hormiga" };
 
@@ -932,6 +940,9 @@ function panelAjustes() {
     const cerrarOriginal = p.cerrar;
     p.cerrar = () => { aplicarAjustes(); cerrarOriginal(); };   // si no guardaste, vuelve lo de antes
 
+    // --- Sincronización ---
+    seccionSincronizar(p);
+
     // --- Copia de seguridad ---
     p.cuerpo.appendChild(crear(`<div class="separador"></div>`));
     p.etiqueta("Copia de seguridad");
@@ -1050,6 +1061,9 @@ function pantallaCrearPerfil() {
         <div class="error" id="perfil-error"></div>
         <button type="button" class="boton ancho" id="perfil-crear">Crear perfil</button>
         <button type="button" class="enlace" id="perfil-importar">¿Ya usabas MyFolio en otro aparato? Importar mis datos</button>
+        <div class="separador-o"><span>o</span></div>
+        <div id="perfil-google"></div>
+        <div class="chico" style="text-align:center;color:var(--gris);margin-top:8px">Si ya sincronizaste en otro aparato, entrá con Google y traemos tus datos.</div>
       </div>
     </div>`;
   const error = t => { document.getElementById("perfil-error").textContent = t; };
@@ -1068,6 +1082,7 @@ function pantallaCrearPerfil() {
   }
   document.getElementById("perfil-crear").onclick = crearPerfil;
   document.getElementById("perfil-importar").onclick = () => importarDatos(null);
+  document.getElementById("perfil-google").appendChild(botonGoogle("Continuar con Google"));
   app.querySelectorAll("input").forEach(i => i.onkeydown = e => { if (e.key === "Enter") crearPerfil(); });
 }
 
@@ -1115,6 +1130,95 @@ function pantallaPin(perfil) {
   }
   document.getElementById("entrar").onclick = entrar;
   input.onkeydown = e => { if (e.key === "Enter") entrar(); };
+}
+
+
+// =====================================================================
+// Sincronización: elegir qué datos usar la primera vez
+// =====================================================================
+
+function preguntarQueDatos() {
+  return new Promise(listo => {
+    let elegido = null;
+    abrirPanel("Ya tenés datos en tu cuenta", p => {
+      p.texto("Encontramos datos de MyFolio guardados en tu cuenta de Google, y este aparato también tiene los suyos. ¿Con cuáles te querés quedar?");
+      const nube = crear(`<button type="button" class="boton ancho">Usar los de mi cuenta</button>`);
+      const aca = crear(`<button type="button" class="boton secundario ancho" style="margin-top:10px">Usar los de este aparato</button>`);
+      p.cuerpo.appendChild(nube);
+      p.cuerpo.appendChild(aca);
+      p.cuerpo.appendChild(crear(`<div class="chico" style="margin-top:12px;color:var(--gris)">Los que no elijas se reemplazan.</div>`));
+      const cerrar = p.cerrar;
+      p.cerrar = () => { cerrar(); listo(elegido); };
+      nube.onclick = () => { elegido = "nube"; p.cerrar(); };
+      aca.onclick = () => { elegido = "aparato"; p.cerrar(); };
+    });
+  });
+}
+
+// Ícono de Google para los botones
+const LOGO_GOOGLE = `<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>`;
+
+function botonGoogle(texto) {
+  const b = crear(`<button type="button" class="boton-google">${LOGO_GOOGLE}<span>${esc(texto)}</span></button>`);
+  b.onclick = () => Sync.entrarConGoogle();
+  return b;
+}
+
+/** Sección de Ajustes: activar, ver el estado o dejar de sincronizar. */
+function seccionSincronizar(p) {
+  p.cuerpo.appendChild(crear(`<div class="separador"></div>`));
+  p.etiqueta("Sincronización", TEXTO_AYUDA_SYNC);
+  const caja = crear(`<div></div>`);
+  p.cuerpo.appendChild(caja);
+
+  function pintar() {
+    caja.innerHTML = "";
+    if (!Sync.conectado()) {
+      const i = Sync.info();
+      caja.appendChild(crear(`<div class="chico" style="color:var(--gris);margin-bottom:10px">${
+        i.vencida ? "Tu sesión venció. Volvé a entrar para seguir sincronizando."
+                  : "Activala para tener tus datos en todos tus aparatos."}</div>`));
+      caja.appendChild(botonGoogle("Sincronizar con Google"));
+      return;
+    }
+    const i = Sync.info();
+    const cuando = i.ultimaSync ? new Date(i.ultimaSync).toLocaleString("es-AR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "todavía no";
+    caja.appendChild(crear(`<div class="estado-sync">
+      <div><b>✓ Sincronizando</b> con ${esc(Sync.cuenta())}</div>
+      <div class="chico">${i.pendiente ? "Guardando cambios…" : "Última vez: " + esc(cuando)}${i.error ? "<br>" + esc(i.error) : ""}</div>
+    </div>`));
+    const fila = crear(`<div class="acciones" style="flex-wrap:wrap">
+      <button type="button" class="boton secundario">Sincronizar ahora</button>
+      <button type="button" class="boton secundario">Dejar de sincronizar</button></div>`);
+    const [ahora, salir] = fila.querySelectorAll("button");
+    ahora.onclick = async () => {
+      ahora.disabled = true; ahora.textContent = "Sincronizando…";
+      const r = await Sync.sincronizar();
+      if (r === "bajo") { p.cerrar(); aplicarAjustes(); dibujar(); return; }
+      pintar();
+    };
+    salir.onclick = () => {
+      p.cerrar();
+      abrirPanel("¿Dejar de sincronizar?", q => {
+        q.texto("Tus datos siguen en este aparato. Los cambios que hagas desde ahora ya no se van a pasar a tus otros aparatos.");
+        const borrar = crear(`<label class="chico" style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox"> Borrar también mi copia de la nube</label>`);
+        q.cuerpo.appendChild(borrar);
+        q.zonaError();
+        q.botones({
+          textoGuardar: "Dejar de sincronizar",
+          async guardar() {
+            try {
+              if (borrar.querySelector("input").checked) await Sync.borrarCopia();
+              await Sync.salir();
+              q.cerrar();
+            } catch (e) { q.error("No se pudo conectar. Probá de nuevo con internet."); }
+          },
+        });
+      });
+    };
+    caja.appendChild(fila);
+  }
+  pintar();
 }
 
 
@@ -1182,8 +1286,23 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
 // =====================================================================
 Datos.cargar();
 aplicarAjustes();
-mostrarAnimacion(() => {
-  const perfil = Datos.perfil();
-  if (perfil) pantallaPin(perfil);
-  else pantallaCrearPerfil();
-});
+(async () => {
+  await Sync.alIniciar(preguntarQueDatos);   // si volvés de Google, trae o sube los datos
+  aplicarAjustes();
+  mostrarAnimacion(() => {
+    const perfil = Datos.perfil();
+    if (perfil) pantallaPin(perfil);
+    else pantallaCrearPerfil();
+  });
+})();
+
+// Al volver a la app (o al recuperar internet) se pone al día con los otros aparatos
+function ponerseAlDia() {
+  if (!Sync.conectado()) return;
+  Sync.sincronizar().then(r => {
+    if (r === "bajo" && document.getElementById("pestanas")) { aplicarAjustes(); dibujar(); }
+  });
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") ponerseAlDia(); });
+addEventListener("online", ponerseAlDia);
+setInterval(ponerseAlDia, 60000);

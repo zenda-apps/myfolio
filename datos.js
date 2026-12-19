@@ -139,6 +139,7 @@ const Datos = (() => {
 
   function guardar() {
     localStorage.setItem(CLAVE, JSON.stringify(d));
+    if (typeof Sync !== "undefined") Sync.hayCambios();   // si está sincronizando, sube la copia
   }
 
   function nuevoId() {
